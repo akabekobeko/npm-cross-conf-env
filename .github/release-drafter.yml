@@ -61,7 +61,9 @@ categories:
   - type: 'version-resolver'
     semver-increment: 'patch'
 
-change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+# Show only the primary author (the PR author). `$CHANGE_AUTHORS` also lists
+# commit co-authors such as `Co-Authored-By` trailers.
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) @$CHANGE_AUTHOR'
 change-title-escapes: '\<*_&'
 no-changes-template: '- No changes'
 template: |
