@@ -109,6 +109,25 @@ echo: write: Broken pipe
 
 If concatenating npm-scripts we recommend [npm-run-all](https://www.npmjs.com/package/npm-run-all) rather than pipe. If it is `npm-run-all` can concatenate npm-scripts to cross platforms, and `cross-conf-env` will work as well.
 
+# Development
+
+Tools are managed by [mise](https://mise.jdx.dev/). Node.js and [pnpm](https://pnpm.io/) are installed based on `mise.toml`.
+
+```
+$ mise install
+$ pnpm install
+$ pnpm build
+$ pnpm test
+```
+
+| Script            | Description                                      |
+| :---------------- | :----------------------------------------------- |
+| `pnpm build`      | Compile TypeScript to `dist`.                    |
+| `pnpm watch`      | Compile TypeScript in watch mode.                |
+| `pnpm tsc`        | Type check without emitting files.               |
+| `pnpm test`       | Run unit tests by [Vitest](https://vitest.dev/). |
+| `pnpm test:watch` | Run unit tests in watch mode.                    |
+
 # ChangeLog
 
 - [CHANGELOG](CHANGELOG.md)
