@@ -37,7 +37,7 @@ MyApp-2.0.0
 [npm_config](https://docs.npmjs.com/misc/config)
 
 ```
-$ npm run task:c-all
+$ npm run task:c-param
 
 Foo Bar Baz
 ```
