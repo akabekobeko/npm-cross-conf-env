@@ -124,6 +124,7 @@ $ pnpm test
 | :---------------- | :----------------------------------------------- |
 | `pnpm build`      | Compile TypeScript to `dist`.                    |
 | `pnpm watch`      | Compile TypeScript in watch mode.                |
+| `pnpm clean`      | Remove `dist`.                                   |
 | `pnpm tsc`        | Type check without emitting files.               |
 | `pnpm test`       | Run unit tests by [Vitest](https://vitest.dev/). |
 | `pnpm test:watch` | Run unit tests in watch mode.                    |
