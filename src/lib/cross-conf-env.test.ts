@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { filterKeys, replaceArgv } from './cross-conf-env'
+import { filterKeys, replaceArgv } from './cross-conf-env.js'
 
 const ENV_APP_NAME = 'MyApp'
 const ENV_APP_MODE = 'test'

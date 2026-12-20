@@ -1,4 +1,4 @@
-const crossSpawn = require('cross-spawn')
+import crossSpawn from 'cross-spawn'
 
 /**
  * Select the key of the value to be replaced from `process.env`.
@@ -54,13 +54,12 @@ export const replaceArgv = (argv: string[], keys: string[]) => {
  * @returns Process.
  */
 export const crossConfEnv = (argv: string[]) => {
-  const newArgv = replaceArgv(argv, filterKeys())
-  if (!(newArgv && 0 < newArgv.length)) {
+  const [command, ...args] = replaceArgv(argv, filterKeys())
+  if (command === undefined) {
     return process.exit()
   }
 
-  const command = newArgv.shift()
-  const proc = crossSpawn(command, newArgv, { stdio: 'inherit' })
+  const proc = crossSpawn(command, args, { stdio: 'inherit' })
   proc.on('exit', process.exit)
 
   return proc
