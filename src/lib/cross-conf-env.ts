@@ -1,4 +1,14 @@
-import crossSpawn from 'cross-spawn'
+import { constants } from 'node:os'
+import { spawn } from 'cross-spawn'
+
+/** Exit code used by shells when the command is not found. */
+const EXIT_CODE_COMMAND_NOT_FOUND = 127
+
+/**
+ * Environment variable names are case-insensitive on Windows, and the case of
+ * the names enumerated from `process.env` depends on how they were defined.
+ */
+const IS_CASE_INSENSITIVE = process.platform === 'win32'
 
 /**
  * Select the key of the value to be replaced from `process.env`.
@@ -7,12 +17,8 @@ import crossSpawn from 'cross-spawn'
 export const filterKeys = () => {
   return Object.keys(process.env)
     .filter((key) => {
-      return (
-        key &&
-        typeof key === 'string' &&
-        (key.indexOf('npm_package_') !== -1 ||
-          key.indexOf('npm_config_') !== -1)
-      )
+      const name = IS_CASE_INSENSITIVE ? key.toLowerCase() : key
+      return name.includes('npm_package_') || name.includes('npm_config_')
     })
     .sort((a, b) => {
       // Processing the variables with the same prefix in the correct order.
@@ -34,18 +40,43 @@ export const replaceArgv = (argv: string[], keys: string[]) => {
     return argv
   }
 
-  return argv.map((arg) => {
-    let newArg = arg
-    keys.forEach((key) => {
-      const pettern = '%' + key + '%|\\$' + key + '|' + key
-      const regexp = new RegExp(pettern, 'g')
-      if (regexp.test(newArg)) {
-        newArg = newArg.replace(regexp, String(process.env[key]))
-      }
-    })
+  // The keys come from the environment, so escape them to be matched literally.
+  // All keys are replaced in a single pass, so that a replaced value is never
+  // replaced again even if it contains the name of another key.
+  const names = keys.map((key) => RegExp.escape(key)).join('|')
+  const regexp = new RegExp(
+    `%(${names})%|\\$(${names})|(${names})`,
+    IS_CASE_INSENSITIVE ? 'gi' : 'g'
+  )
 
-    return newArg
+  return argv.map((arg) => {
+    // Use a replacer function, a replacement string would interpret special
+    // patterns such as `$&` contained in the value.
+    return arg.replace(
+      regexp,
+      (_match, win?: string, posix?: string, plain?: string) => {
+        return process.env[win ?? posix ?? plain ?? ''] ?? ''
+      }
+    )
   })
+}
+
+/**
+ * Get the exit code of this process from the result of the child process.
+ * @param code Exit code of the child process, `null` if it was terminated by a signal.
+ * @param signal Signal that terminated the child process.
+ * @returns Exit code. It is `128 + signal number` when terminated by a signal, same as shells.
+ */
+export const getExitCode = (
+  code: number | null,
+  signal: NodeJS.Signals | null
+) => {
+  if (code !== null) {
+    return code
+  }
+
+  const signalNumber = signal === null ? undefined : constants.signals[signal]
+  return signalNumber === undefined ? 1 : 128 + signalNumber
 }
 
 /**
@@ -59,8 +90,17 @@ export const crossConfEnv = (argv: string[]) => {
     return process.exit()
   }
 
-  const proc = crossSpawn(command, args, { stdio: 'inherit' })
-  proc.on('exit', process.exit)
+  const proc = spawn(command, args, { stdio: 'inherit' })
+
+  // e.g. The command is not found. Without this listener, it will be thrown as an uncaught exception.
+  proc.on('error', (error: NodeJS.ErrnoException) => {
+    console.error(`cross-conf-env: ${error.message}`)
+    process.exit(error.code === 'ENOENT' ? EXIT_CODE_COMMAND_NOT_FOUND : 1)
+  })
+
+  proc.on('exit', (code, signal) => {
+    process.exit(getExitCode(code, signal))
+  })
 
   return proc
 }

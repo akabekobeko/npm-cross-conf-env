@@ -8,14 +8,21 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # cross-spawn only changes the behavior on Windows, so test on it as well.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - run: pnpm install --frozen-lockfile
       - run: pnpm tsc
       - run: pnpm build
       # Smoke-test the bin entry so that a broken ESM build surfaces immediately.
-      - run: node dist/bin/index.js echo ok
+      # `echo` is a shell built-in on Windows, so run a program that exists on all platforms.
+      - run: node dist/bin/index.js node --version
       - run: pnpm test

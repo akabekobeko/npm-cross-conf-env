@@ -46,11 +46,10 @@
     "prepublishOnly": "pnpm clean && pnpm build && pnpm test"
   },
   "dependencies": {
-    "cross-spawn": "^7.0.3"
+    "cross-spawn": "^8.0.0"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.6",
-    "@types/cross-spawn": "^6.0.6",
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
