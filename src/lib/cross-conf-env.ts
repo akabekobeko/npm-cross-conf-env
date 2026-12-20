@@ -5,13 +5,20 @@ import { spawn } from 'cross-spawn'
 const EXIT_CODE_COMMAND_NOT_FOUND = 127
 
 /**
+ * Environment variable names are case-insensitive on Windows, and the case of
+ * the names enumerated from `process.env` depends on how they were defined.
+ */
+const IS_CASE_INSENSITIVE = process.platform === 'win32'
+
+/**
  * Select the key of the value to be replaced from `process.env`.
  * @returns Keys.
  */
 export const filterKeys = () => {
   return Object.keys(process.env)
     .filter((key) => {
-      return key.includes('npm_package_') || key.includes('npm_config_')
+      const name = IS_CASE_INSENSITIVE ? key.toLowerCase() : key
+      return name.includes('npm_package_') || name.includes('npm_config_')
     })
     .sort((a, b) => {
       // Processing the variables with the same prefix in the correct order.
@@ -37,7 +44,10 @@ export const replaceArgv = (argv: string[], keys: string[]) => {
   // All keys are replaced in a single pass, so that a replaced value is never
   // replaced again even if it contains the name of another key.
   const names = keys.map((key) => RegExp.escape(key)).join('|')
-  const regexp = new RegExp(`%(${names})%|\\$(${names})|(${names})`, 'g')
+  const regexp = new RegExp(
+    `%(${names})%|\\$(${names})|(${names})`,
+    IS_CASE_INSENSITIVE ? 'gi' : 'g'
+  )
 
   return argv.map((arg) => {
     // Use a replacer function, a replacement string would interpret special
