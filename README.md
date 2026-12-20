@@ -30,7 +30,7 @@ To the `config` of package.json to set the value.
     "var": "cross-conf-env node -p \"'npm_package_config_app npm_package_version'\"",
     "var:bash": "cross-conf-env node -p \"'$npm_package_config_app $npm_package_version'\"",
     "var:win": "cross-conf-env node -p \"'%npm_package_config_app% %npm_package_version%'\"",
-    "var:cross": "cross-conf-env node -p \"'npm_package_config app-npm_package_version'\"",
+    "var:cross": "cross-conf-env node -p \"'npm_package_config_app npm_package_version'\"",
     "var:cross-multiple": "cross-conf-env node -p \"'npm_package_config_app-npm_package_version'\""
   },
   "devDependencies": {
