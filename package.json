@@ -42,7 +42,8 @@
     "tsc": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "watch": "tsc -p tsconfig.build.json -w",
-    "prepare": "pnpm build"
+    "clean": "node scripts/clean.ts",
+    "prepublishOnly": "pnpm clean && pnpm build && pnpm test"
   },
   "dependencies": {
     "cross-spawn": "^7.0.3"
