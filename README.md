@@ -27,11 +27,11 @@ To the `config` of package.json to set the value.
     "app": "MyApp"
   },
   "scripts": {
-    "var": "cross-conf-env echo npm_package_config_app npm_package_version",
-    "var:bash": "cross-conf-env echo $npm_package_config_app $npm_package_version",
-    "var:win": "cross-conf-env echo %npm_package_config_app% %npm_package_version%",
-    "var:cross": "cross-conf-env echo npm_package_config app-npm_package_version",
-    "var:cross-multiple": "cross-conf-env echo npm_package_config_app-npm_package_version"
+    "var": "cross-conf-env node -p \"'npm_package_config_app npm_package_version'\"",
+    "var:bash": "cross-conf-env node -p \"'$npm_package_config_app $npm_package_version'\"",
+    "var:win": "cross-conf-env node -p \"'%npm_package_config_app% %npm_package_version%'\"",
+    "var:cross": "cross-conf-env node -p \"'npm_package_config app-npm_package_version'\"",
+    "var:cross-multiple": "cross-conf-env node -p \"'npm_package_config_app-npm_package_version'\""
   },
   "devDependencies": {
     "cross-conf-env": "^1.0.6"
@@ -93,7 +93,7 @@ It will not work if run from pipe in npm-scripts.
     "test": "Test"
   },
   "scripts": {
-    "pipe": "cross-conf-env echo npm_package_config_var | cross-conf-env echo keep npm_package_config_test"
+    "pipe": "cross-conf-env node -p \"'npm_package_config_app'\" | cross-conf-env node -p \"'keep npm_package_config_test'\""
   }
 }
 ```
@@ -103,21 +103,14 @@ results:
 ```
 $ npm run pipe
 
-Test
-echo: write: Broken pipe
+keep Test
 ```
+
+The output of the first command (`MyApp`) is not displayed.
 
 If concatenating npm-scripts we recommend [npm-run-all](https://www.npmjs.com/package/npm-run-all) rather than pipe. If it is `npm-run-all` can concatenate npm-scripts to cross platforms, and `cross-conf-env` will work as well.
 
-On Windows, shell built-ins such as `echo` or `dir` are not programs, so they cannot be run directly. Run a program instead, e.g. a command installed in `node_modules/.bin` or `node`.
-
-```json
-{
-  "scripts": {
-    "version": "cross-conf-env node -p \"'npm_package_version'\""
-  }
-}
-```
+On Windows, shell built-ins such as `echo` or `dir` are not programs, so they cannot be run directly. Run a program instead, e.g. a command installed in `node_modules/.bin` or `node`. The examples in this document use `node -p` (print the result of the expression) in place of `echo`.
 
 If the command is not found, `cross-conf-env` exits with the code `127`.
 
