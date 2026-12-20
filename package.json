@@ -8,8 +8,16 @@
   "engines": {
     "node": ">=24"
   },
-  "main": "dist/lib/index.js",
-  "bin": "dist/bin/index.js",
+  "type": "module",
+  "main": "./dist/lib/index.js",
+  "types": "./dist/lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    }
+  },
+  "bin": "./dist/bin/index.js",
   "keywords": [
     "npm-scripts",
     "npm_package_config",
@@ -32,16 +40,18 @@
     "test:watch": "vitest",
     "start": "pnpm watch",
     "tsc": "tsc --noEmit",
-    "build": "tsc",
-    "watch": "tsc -w",
+    "build": "tsc -p tsconfig.build.json",
+    "watch": "tsc -p tsconfig.build.json -w",
     "prepare": "pnpm build"
   },
   "dependencies": {
     "cross-spawn": "^7.0.3"
   },
   "devDependencies": {
+    "@tsconfig/node24": "^24.0.6",
+    "@types/cross-spawn": "^6.0.6",
     "@types/node": "^24.19.5",
-    "typescript": "^5.4.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

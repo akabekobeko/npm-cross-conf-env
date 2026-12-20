@@ -15,4 +15,7 @@ jobs:
       - uses: jdx/mise-action@v2
       - run: pnpm install --frozen-lockfile
       - run: pnpm tsc
+      - run: pnpm build
+      # Smoke-test the bin entry so that a broken ESM build surfaces immediately.
+      - run: node dist/bin/index.js echo ok
       - run: pnpm test
