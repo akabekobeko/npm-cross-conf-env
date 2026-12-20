@@ -4,8 +4,9 @@
   "version": "2.0.0",
   "author": "akabeko",
   "license": "MIT",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">= 18"
+    "node": ">=24"
   },
   "main": "dist/lib/index.js",
   "bin": "dist/bin/index.js",
@@ -27,20 +28,20 @@
     "dist"
   ],
   "scripts": {
-    "test": "vitest",
-    "start": "npm run watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "pnpm watch",
     "tsc": "tsc --noEmit",
     "build": "tsc",
     "watch": "tsc -w",
-    "prepare": "npm run build"
+    "prepare": "pnpm build"
   },
   "dependencies": {
     "cross-spawn": "^7.0.3"
   },
   "devDependencies": {
-    "@types/node": "^20.11.28",
-    "ts-jest": "^29.1.2",
+    "@types/node": "^24.19.5",
     "typescript": "^5.4.2",
-    "vitest": "^1.4.0"
+    "vitest": "^5.1.2"
   }
 }
