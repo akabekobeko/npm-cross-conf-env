@@ -109,6 +109,18 @@ echo: write: Broken pipe
 
 If concatenating npm-scripts we recommend [npm-run-all](https://www.npmjs.com/package/npm-run-all) rather than pipe. If it is `npm-run-all` can concatenate npm-scripts to cross platforms, and `cross-conf-env` will work as well.
 
+On Windows, shell built-ins such as `echo` or `dir` are not programs, so they cannot be run directly. Run a program instead, e.g. a command installed in `node_modules/.bin` or `node`.
+
+```json
+{
+  "scripts": {
+    "version": "cross-conf-env node -p \"'npm_package_version'\""
+  }
+}
+```
+
+If the command is not found, `cross-conf-env` exits with the code `127`.
+
 # Development
 
 Tools are managed by [mise](https://mise.jdx.dev/). Node.js and [pnpm](https://pnpm.io/) are installed based on `mise.toml`.
