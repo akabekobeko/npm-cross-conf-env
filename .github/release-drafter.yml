@@ -1,0 +1,70 @@
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+tag-prefix: 'v'
+
+# Categories are evaluated in order. PR titles follow Conventional Commits
+# (`feat: xxxx`), so they are matched by title; labels work as a manual override.
+categories:
+  - title: 'Breaking Changes'
+    semver-increment: 'major'
+    exclusive: true
+    when:
+      - conventional:
+          breaking: true
+      - label: 'breaking change'
+  - title: 'Features'
+    semver-increment: 'minor'
+    exclusive: true
+    when:
+      - conventional:
+          type: 'feat'
+      - labels:
+          - 'feat'
+          - 'enhancement'
+  - title: 'Bug Fixes'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      - conventional:
+          type: 'fix'
+      - labels:
+          - 'fix'
+          - 'bug'
+  - title: 'Documentation'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      - conventional:
+          type: 'docs'
+      - label: 'docs'
+  - title: 'Maintenance'
+    semver-increment: 'patch'
+    exclusive: true
+    when:
+      - conventional:
+          types:
+            - 'chore'
+            - 'refactor'
+            - 'perf'
+            - 'style'
+            - 'test'
+            - 'build'
+            - 'ci'
+      - labels:
+          - 'chore'
+          - 'dependencies'
+  - title: 'Other Changes'
+    semver-increment: 'patch'
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
+  - type: 'version-resolver'
+    semver-increment: 'patch'
+
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+change-title-escapes: '\<*_&'
+no-changes-template: '- No changes'
+template: |
+  $CHANGES
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG

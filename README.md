@@ -130,4 +130,4 @@ $ pnpm test
 
 # ChangeLog
 
-- [CHANGELOG](CHANGELOG.md)
+- [Releases](https://github.com/akabekobeko/npm-cross-conf-env/releases)
